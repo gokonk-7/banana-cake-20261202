@@ -22,10 +22,30 @@ VARIATIONS: 1) Brown-butter walnut: brown the butter; top with toasted walnuts a
 TIPS: 1) Use black-speckled bananas: riper means stronger flavour. 2) Never overmix once flour is in; stop when streaks vanish, or the cake turns tough. 3) Don't open the oven before 50 min; test with a skewer at 55 min."""
 
 
+# Competition gate (see kit/competition.yaml): the entry must be plain
+# UTF-8 text, 1-1000 characters, with no trailing newline. Validate
+# before writing so a future recipe edit can never silently break the
+# gate — fail loudly instead of submitting an invalid entry.
+MIN_CHARS = 1
+MAX_CHARS = 1000
+
+
+def validate_recipe(text: str) -> None:
+    if not (MIN_CHARS <= len(text) <= MAX_CHARS):
+        raise ValueError(
+            f"recipe is {len(text)} characters, outside gate "
+            f"{MIN_CHARS}-{MAX_CHARS}"
+        )
+    if text.endswith("\n"):
+        raise ValueError("recipe must not end with a trailing newline")
+
+
 def main() -> None:
+    validate_recipe(RECIPE)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(RECIPE)
+    print(f"wrote /output/entry.txt ({len(RECIPE)} characters)")
 
 
 if __name__ == "__main__":
